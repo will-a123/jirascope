@@ -13,7 +13,7 @@ Given a date range and a ticket input (a single key, a comma/space-separated lis
    - `ANTHROPIC_API_KEY` — only needed if you enable comment summaries
    - `SUMMARY_MODEL` — default `claude-haiku-4-5`; try `claude-sonnet-4-6` or `claude-opus-4-8` if summaries are weak
    - `MAX_TICKETS` — JQL result cap (default 100)
-3. `npm run dev`, open http://localhost:3000
+3. `npm run dev`, open http://localhost:3333
 
 ## Usage
 
