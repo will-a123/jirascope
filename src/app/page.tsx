@@ -58,7 +58,7 @@ export default function Home() {
   const selectedVm = result?.tickets.find((t) => t.key === selected) ?? null;
 
   return (
-    <main style={{ padding: 24, maxWidth: 1100, margin: "0 auto" }}>
+    <main style={{ padding: 24 }}>
       <h1>Jirascope</h1>
       <form onSubmit={run} style={{ display: "grid", gap: 10, marginBottom: 20 }}>
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
