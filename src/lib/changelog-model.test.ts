@@ -97,3 +97,51 @@ describe("buildTicketModel status reconstruction", () => {
     expect(vm.statusChanges).toEqual([]);
   });
 });
+
+function assigneeHistory(created: string, from: string | null, to: string | null): RawHistory {
+  return {
+    created,
+    items: [{ field: "assignee", from: null, to: null, fromString: from, toString: to }],
+  };
+}
+
+describe("buildTicketModel assignee timeline", () => {
+  it("no assignee changes: single block of current assignee across range", () => {
+    const vm = buildTicketModel(issue("In Progress", "Alice"), [], range);
+    expect(vm.assigneeTimeline).toEqual([
+      { assignee: "Alice", start: range.start, end: range.end },
+    ]);
+  });
+
+  it("change before range sets the starting assignee", () => {
+    const h = [assigneeHistory("2026-06-02T00:00:00.000Z", null, "Alice")];
+    const vm = buildTicketModel(issue("In Progress", "Alice"), h, range);
+    expect(vm.assigneeTimeline).toEqual([
+      { assignee: "Alice", start: range.start, end: range.end },
+    ]);
+  });
+
+  it("in-range reassignment splits into two blocks clipped to range", () => {
+    const h = [
+      assigneeHistory("2026-06-02T00:00:00.000Z", null, "Alice"),
+      assigneeHistory("2026-06-07T00:00:00.000Z", "Alice", "Bob"),
+    ];
+    const vm = buildTicketModel(issue("In Progress", "Bob"), h, range);
+    expect(vm.assigneeTimeline).toEqual([
+      { assignee: "Alice", start: "2026-06-05T00:00:00.000Z", end: "2026-06-07T00:00:00.000Z" },
+      { assignee: "Bob", start: "2026-06-07T00:00:00.000Z", end: "2026-06-10T00:00:00.000Z" },
+    ]);
+  });
+
+  it("unassignment is represented as a null block", () => {
+    const h = [
+      assigneeHistory("2026-06-02T00:00:00.000Z", null, "Alice"),
+      assigneeHistory("2026-06-07T00:00:00.000Z", "Alice", null),
+    ];
+    const vm = buildTicketModel(issue("In Progress", null), h, range);
+    expect(vm.assigneeTimeline).toEqual([
+      { assignee: "Alice", start: "2026-06-05T00:00:00.000Z", end: "2026-06-07T00:00:00.000Z" },
+      { assignee: null, start: "2026-06-07T00:00:00.000Z", end: "2026-06-10T00:00:00.000Z" },
+    ]);
+  });
+});

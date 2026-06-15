@@ -76,12 +76,36 @@ export function buildTicketModel(
   };
 }
 
-// Placeholder replaced with real logic in Task 3.
 function buildAssigneeTimeline(
-  _issue: RawIssue,
+  issue: RawIssue,
   _statusTx: Transition[],
-  _histories: RawHistory[],
-  _range: DateRange,
+  histories: RawHistory[],
+  range: DateRange,
 ): TicketViewModel["assigneeTimeline"] {
-  return [];
+  const startMs = ms(range.start);
+  const endMs = ms(range.end);
+  const tx = extractTransitions(histories, "assignee");
+
+  // Assignee at start: last transition at-or-before start -> `to`;
+  // else earliest transition's `from`; else current assignee.
+  let current: string | null;
+  const preStart = tx.filter((t) => ms(t.at) <= startMs);
+  if (preStart.length > 0) {
+    current = preStart[preStart.length - 1].to;
+  } else if (tx.length > 0) {
+    current = tx[0].from;
+  } else {
+    current = issue.fields.assignee?.displayName ?? null;
+  }
+
+  const inRange = tx.filter((t) => ms(t.at) > startMs && ms(t.at) <= endMs);
+  const blocks: TicketViewModel["assigneeTimeline"] = [];
+  let cursor = range.start;
+  for (const t of inRange) {
+    blocks.push({ assignee: current, start: cursor, end: t.at });
+    cursor = t.at;
+    current = t.to;
+  }
+  blocks.push({ assignee: current, start: cursor, end: range.end });
+  return blocks;
 }
