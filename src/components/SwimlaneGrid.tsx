@@ -7,6 +7,7 @@ interface Props {
   tickets: TicketViewModel[];
   range: DateRange;
   onSelect: (key: string) => void;
+  maxHeight?: string;
 }
 
 const GUTTER = 230;
@@ -23,10 +24,10 @@ function dayTicks(range: DateRange): string[] {
   return out;
 }
 
-export function SwimlaneGrid({ tickets, range, onSelect }: Props) {
+export function SwimlaneGrid({ tickets, range, onSelect, maxHeight = "70vh" }: Props) {
   const ticks = dayTicks(range);
   return (
-    <div style={{ overflow: "auto", maxHeight: "70vh", border: "1px solid #ddd", fontSize: 13 }}>
+    <div style={{ overflow: "auto", maxHeight, border: "1px solid #ddd", fontSize: 13 }}>
       <div style={{ display: "flex", position: "sticky", top: 0, zIndex: 3, background: "#fff" }} data-testid="date-header">
         <div style={{ flex: `0 0 ${GUTTER}px`, position: "sticky", left: 0, zIndex: 4, background: "#fff", borderBottom: "1px solid #444", borderRight: "1px solid #eee", padding: 6, fontWeight: 700 }}>
           Ticket

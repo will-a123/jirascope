@@ -13,7 +13,7 @@ export function TicketDetail({ vm, range }: Props) {
     return <div style={{ padding: 16, color: "#de350b" }}>{vm.key}: {vm.error}</div>;
   }
   return (
-    <div style={{ padding: 16, borderTop: "2px solid #4c9aff", background: "#fafbfc" }}>
+    <div style={{ padding: 16, borderTop: "2px solid #4c9aff", background: "#fafbfc", maxHeight: "50vh", overflowY: "auto" }}>
       <h3 style={{ margin: "0 0 4px" }}>{vm.key} — {vm.summary}</h3>
       <div style={{ color: "#6b778c", fontSize: 12, marginBottom: 12 }}>
         Created {vm.created} · now {vm.currentAssignee ?? "Unassigned"}

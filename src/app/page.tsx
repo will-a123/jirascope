@@ -160,7 +160,12 @@ export default function Home() {
         )}
 
         {result && ranRange && result.tickets.length > 0 && (
-          <SwimlaneGrid tickets={result.tickets} range={ranRange} onSelect={setSelected} />
+          <SwimlaneGrid
+            tickets={result.tickets}
+            range={ranRange}
+            onSelect={setSelected}
+            maxHeight={selectedVm ? "45vh" : "75vh"}
+          />
         )}
         {result && result.tickets.length === 0 && !error && (
           <div style={{ color: "#6b778c" }}>No tickets matched.</div>
