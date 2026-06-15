@@ -23,6 +23,9 @@ interface ReportResponse {
 }
 
 const COLLAPSE_KEY = "jirascope.sidebarCollapsed";
+const CONTROLS_KEY = "jirascope.controlsCollapsed";
+
+const MODE_LABEL: Record<QueryMode, string> = { single: "Single", list: "List", jql: "JQL" };
 
 export default function Home() {
   const [mode, setMode] = useState<QueryMode>("single");
@@ -39,17 +42,27 @@ export default function Home() {
 
   const [queries, setQueries] = useState<SavedQuery[]>([]);
   const [collapsed, setCollapsed] = useState(false);
+  const [controlsCollapsed, setControlsCollapsed] = useState(false);
 
   // localStorage is client-only — read after mount.
   useEffect(() => {
     setQueries(loadQueries());
     setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
+    setControlsCollapsed(localStorage.getItem(CONTROLS_KEY) === "1");
   }, []);
 
   function toggleCollapsed() {
     setCollapsed((c) => {
       const next = !c;
       localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
+      return next;
+    });
+  }
+
+  function toggleControls() {
+    setControlsCollapsed((c) => {
+      const next = !c;
+      localStorage.setItem(CONTROLS_KEY, next ? "1" : "0");
       return next;
     });
   }
@@ -113,8 +126,19 @@ export default function Home() {
       />
 
       <main style={{ flex: 1, padding: 24, minWidth: 0 }}>
-        <h1>Jirascope</h1>
-        <form onSubmit={run} style={{ display: "grid", gap: 10, marginBottom: 20 }}>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: controlsCollapsed ? 12 : 0 }}>
+          <h1 style={{ margin: 0 }}>Jirascope</h1>
+          <button type="button" onClick={toggleControls} style={{ cursor: "pointer" }}>
+            {controlsCollapsed ? "▸ Show controls" : "▾ Hide controls"}
+          </button>
+          {controlsCollapsed && value.trim() && (
+            <span style={{ color: "#6b778c", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {MODE_LABEL[mode]}: {value.trim().slice(0, 60)} · {DATE_PRESETS.find((p) => p.id === datePreset)?.label}
+            </span>
+          )}
+        </div>
+        {!controlsCollapsed && (
+        <form onSubmit={run} style={{ display: "grid", gap: 10, margin: "12px 0 20px" }}>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <label>
               Input:&nbsp;
@@ -151,6 +175,7 @@ export default function Home() {
             {loading ? "Loading…" : "Run report"}
           </button>
         </form>
+        )}
 
         {error && <div style={{ color: "#de350b", marginBottom: 12 }}>Error: {error}</div>}
         {result?.truncated && (
