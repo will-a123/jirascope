@@ -5,7 +5,8 @@
       "Bash(grep -q superpowers /Users/billgerba/Documents/code/jirascope/.gitignore)",
       "Skill(claude-api)",
       "Bash(git add *)",
-      "Bash(git commit -q -m 'Make comment summary model configurable via SUMMARY_MODEL env *)"
+      "Bash(git commit -q -m 'Make comment summary model configurable via SUMMARY_MODEL env *)",
+      "Bash(git commit -q -m 'Add implementation plan for Jira change highlighter *)"
     ]
   }
 }
