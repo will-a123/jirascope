@@ -3,7 +3,9 @@
     "allow": [
       "Bash(./scripts/start-server.sh --project-dir /Users/billgerba/Documents/code/jirascope --host 0.0.0.0 --url-host localhost)",
       "Bash(grep -q superpowers /Users/billgerba/Documents/code/jirascope/.gitignore)",
-      "Skill(claude-api)"
+      "Skill(claude-api)",
+      "Bash(git add *)",
+      "Bash(git commit -q -m 'Make comment summary model configurable via SUMMARY_MODEL env *)"
     ]
   }
 }

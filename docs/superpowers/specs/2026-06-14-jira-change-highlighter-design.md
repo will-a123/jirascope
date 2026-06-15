@@ -48,6 +48,10 @@ Environment variables (in `.env`, gitignored):
 - `JIRA_EMAIL`
 - `JIRA_TOKEN`
 - `ANTHROPIC_API_KEY`
+- `SUMMARY_MODEL` — model id for the comment summary. Default `claude-haiku-4-5`.
+  Swap to `claude-sonnet-4-6` or `claude-opus-4-8` without code changes to compare quality
+  vs. cost. (Comment summarization is a simple single-shot task, so Haiku is the expected
+  starting point.)
 
 ## Architecture
 
@@ -70,9 +74,10 @@ Each unit has one clear purpose and is testable in isolation.
   `fetchChangelogPage(key, startAt)`, `fetchComments(key)`. No business logic.
 - **`changelog-model`** (server, **pure**) — the core. Takes a raw issue + changelog +
   `[start, end]` and produces the per-ticket view model (below). No I/O. Heavily unit-tested.
-- **`comment-summary`** (server) — takes in-range comments, calls `claude-opus-4-8` (thinking
-  off, one call per ticket), returns a 1–2 sentence gist. Returns raw comments alongside the
-  summary so nothing is hidden.
+- **`comment-summary`** (server) — takes in-range comments, calls the model named by
+  `SUMMARY_MODEL` (default `claude-haiku-4-5`; thinking off, **no `effort` param** since that
+  errors on Haiku, one call per ticket), returns a 1–2 sentence gist. Returns raw comments
+  alongside the summary so nothing is hidden.
 - **API routes** — `/api/resolve` (input → keys) and `/api/ticket` (key + range → view
   model). Orchestrate the units, cap concurrency, isolate per-ticket errors.
 - **UI** — `SwimlaneGrid` (multi-ticket, shared sticky date axis + frozen left gutter),
@@ -125,9 +130,12 @@ reconstruction.
 ## Comment summary
 
 `GET /rest/api/3/issue/{key}/comment`, filter `created` within `[start, end]`. Send the
-in-range comments (author + plaintext body) to `claude-opus-4-8` with thinking disabled, one
-call per ticket, prompting for a 1–2 sentence gist of what happened in the discussion. Both
-the summary and the raw in-range comment list are returned to the client.
+in-range comments (author + plaintext body) to the `SUMMARY_MODEL` (default
+`claude-haiku-4-5`) with thinking disabled and no `effort` param, one call per ticket,
+prompting for a 1–2 sentence gist of what happened in the discussion. The model id is read
+from env at request time so it can be swapped (Haiku → Sonnet → Opus) to compare quality vs.
+cost without redeploying. Both the summary and the raw in-range comment list are returned to
+the client.
 
 ## Visualization
 
