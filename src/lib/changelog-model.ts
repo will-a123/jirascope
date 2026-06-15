@@ -12,7 +12,7 @@ interface Transition {
   at: string;
   by: string;
   from: string | null;
-  to: string;
+  to: string | null;
 }
 
 function extractTransitions(histories: RawHistory[], field: string): Transition[] {
@@ -20,11 +20,15 @@ function extractTransitions(histories: RawHistory[], field: string): Transition[
   for (const h of histories) {
     for (const item of h.items) {
       if (item.field !== field) continue;
+      // Guard against the inherited Object.prototype.toString when the key is
+      // absent; `?? ""` would not catch a function.
+      const toVal = typeof item.toString === "string" ? item.toString : null;
+      const fromVal = typeof item.fromString === "string" ? item.fromString : null;
       out.push({
         at: h.created,
         by: h.author?.displayName ?? "Unknown",
-        from: item.fromString,
-        to: item.toString ?? "",
+        from: fromVal,
+        to: toVal,
       });
     }
   }
@@ -53,7 +57,7 @@ export function buildTicketModel(
 
   const statusChanges: StatusChange[] = statusTx
     .filter((t) => ms(t.at) > startMs && ms(t.at) <= endMs)
-    .map((t) => ({ at: t.at, by: t.by, from: t.from, to: t.to }));
+    .map((t) => ({ at: t.at, by: t.by, from: t.from, to: t.to ?? "" }));
 
   const preEnd = statusTx.filter((t) => ms(t.at) <= endMs);
   const finalStatus = preEnd.length > 0 ? preEnd[preEnd.length - 1].to : statusAtStart;
