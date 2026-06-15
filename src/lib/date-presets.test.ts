@@ -35,6 +35,14 @@ describe("resolveRange", () => {
     expect([e.getMonth(), e.getDate(), e.getHours()]).toEqual([5, 15, 23]);
   });
 
+  it("last14: start of 13 days ago → end of today", () => {
+    const r = resolveRange("last14", custom, now);
+    const s = local(r.start);
+    const e = local(r.end);
+    expect([s.getMonth(), s.getDate(), s.getHours()]).toEqual([5, 2, 0]); // Jun 2
+    expect([e.getMonth(), e.getDate()]).toEqual([5, 15]);
+  });
+
   it("last30: start of 29 days ago → end of today", () => {
     const r = resolveRange("last30", custom, now);
     const s = local(r.start);

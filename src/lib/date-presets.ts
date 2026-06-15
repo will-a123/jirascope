@@ -1,12 +1,13 @@
 import type { DateRange } from "./types";
 
-export type DatePreset = "custom" | "today" | "yesterday" | "last7" | "last30";
+export type DatePreset = "custom" | "today" | "yesterday" | "last7" | "last14" | "last30";
 
 export const DATE_PRESETS: { id: DatePreset; label: string }[] = [
   { id: "custom", label: "Custom" },
   { id: "today", label: "Today" },
   { id: "yesterday", label: "Yesterday" },
   { id: "last7", label: "Last 7 days" },
+  { id: "last14", label: "Last 14 days" },
   { id: "last30", label: "Last 30 days" },
 ];
 
@@ -41,6 +42,8 @@ export function resolveRange(
     }
     case "last7":
       return { start: startOfDay(addDays(now, -6)).toISOString(), end: endOfDay(now).toISOString() };
+    case "last14":
+      return { start: startOfDay(addDays(now, -13)).toISOString(), end: endOfDay(now).toISOString() };
     case "last30":
       return { start: startOfDay(addDays(now, -29)).toISOString(), end: endOfDay(now).toISOString() };
     case "custom":
