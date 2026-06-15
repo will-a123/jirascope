@@ -96,6 +96,9 @@ export default function Home() {
       {result && result.tickets.length > 0 && (
         <SwimlaneGrid tickets={result.tickets} range={range} onSelect={setSelected} />
       )}
+      {result && result.tickets.length === 0 && !error && (
+        <div style={{ color: "#6b778c" }}>No tickets matched.</div>
+      )}
       {selectedVm && <TicketDetail vm={selectedVm} range={range} />}
     </main>
   );
