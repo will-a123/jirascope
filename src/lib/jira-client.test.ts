@@ -98,4 +98,20 @@ describe("fetchComments", () => {
     const comments = await fetchComments("PROJ-1");
     expect(comments).toEqual([{ author: "Alice", created: "2026-06-06T00:00:00.000Z", body: "hi" }]);
   });
+
+  it("falls back to 'Unknown' when author displayName is absent", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      mockFetchOnce({ comments: [{ created: "2026-06-06T00:00:00.000Z", body: "hi" }] }),
+    );
+    const comments = await fetchComments("PROJ-1");
+    expect(comments[0].author).toBe("Unknown");
+  });
+
+  it("coerces a non-string body to empty string", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      mockFetchOnce({ comments: [{ author: { displayName: "Alice" }, created: "2026-06-06T00:00:00.000Z", body: { type: "doc" } }] }),
+    );
+    const comments = await fetchComments("PROJ-1");
+    expect(comments[0].body).toBe("");
+  });
 });

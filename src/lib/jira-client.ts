@@ -70,6 +70,7 @@ export async function resolveKeys(input: ResolveInput): Promise<ResolveResult> {
     if (page.isLast || !page.nextPageToken) break;
     token = page.nextPageToken;
     if (keys.length >= cap) {
+      // More pages remain beyond the cap; exact total is unknowable without defeating the cap, so report a floor (UI shows it as "N+").
       return { keys, total: Math.max(total, keys.length + 1), truncated: true };
     }
   }
@@ -100,6 +101,7 @@ async function fetchAllChangelog(key: string): Promise<RawHistory[]> {
     );
     const page = await okJson<{ values: RawHistory[]; total: number; startAt: number; maxResults: number; isLast?: boolean }>(res, `changelog ${key}`);
     all.push(...page.values);
+    if (page.values.length === 0) break;
     if (page.isLast || all.length >= page.total) break;
     startAt += page.maxResults;
   }
