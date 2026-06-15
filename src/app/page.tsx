@@ -1,11 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { TicketViewModel, DateRange } from "@/lib/types";
 import { SwimlaneGrid } from "@/components/SwimlaneGrid";
 import { TicketDetail } from "@/components/TicketDetail";
-
-type Mode = "single" | "list" | "jql";
+import { QuerySidebar } from "@/components/QuerySidebar";
+import { resolveRange, DATE_PRESETS, type DatePreset } from "@/lib/date-presets";
+import {
+  loadQueries,
+  addQuery,
+  removeQuery,
+  defaultTitle,
+  type SavedQuery,
+  type QueryMode,
+} from "@/lib/saved-queries";
 
 interface ReportResponse {
   tickets: TicketViewModel[];
@@ -14,21 +22,54 @@ interface ReportResponse {
   error?: string;
 }
 
+const COLLAPSE_KEY = "jirascope.sidebarCollapsed";
+
 export default function Home() {
-  const [mode, setMode] = useState<Mode>("single");
+  const [mode, setMode] = useState<QueryMode>("single");
   const [value, setValue] = useState("");
+  const [datePreset, setDatePreset] = useState<DatePreset>("last7");
   const [start, setStart] = useState("2026-06-01");
   const [end, setEnd] = useState("2026-06-14");
   const [summarize, setSummarize] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ReportResponse | null>(null);
+  const [ranRange, setRanRange] = useState<DateRange | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
-  const range: DateRange = {
-    start: new Date(start + "T00:00:00.000Z").toISOString(),
-    end: new Date(end + "T23:59:59.999Z").toISOString(),
-  };
+  const [queries, setQueries] = useState<SavedQuery[]>([]);
+  const [collapsed, setCollapsed] = useState(false);
+
+  // localStorage is client-only — read after mount.
+  useEffect(() => {
+    setQueries(loadQueries());
+    setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
+  }, []);
+
+  function toggleCollapsed() {
+    setCollapsed((c) => {
+      const next = !c;
+      localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
+      return next;
+    });
+  }
+
+  function handleSave(title: string) {
+    setQueries(addQuery({ title, mode, value, datePreset, customStart: start, customEnd: end, summarize }));
+  }
+
+  function handleLoad(q: SavedQuery) {
+    setMode(q.mode);
+    setValue(q.value);
+    setDatePreset(q.datePreset);
+    setStart(q.customStart || start);
+    setEnd(q.customEnd || end);
+    setSummarize(q.summarize);
+  }
+
+  function handleDelete(id: string) {
+    setQueries(removeQuery(id));
+  }
 
   async function run(e: React.FormEvent) {
     e.preventDefault();
@@ -36,6 +77,8 @@ export default function Home() {
     setError(null);
     setResult(null);
     setSelected(null);
+    const range = resolveRange(datePreset, { start, end });
+    setRanRange(range);
     try {
       const res = await fetch("/api/report", {
         method: "POST",
@@ -58,48 +101,72 @@ export default function Home() {
   const selectedVm = result?.tickets.find((t) => t.key === selected) ?? null;
 
   return (
-    <main style={{ padding: 24 }}>
-      <h1>Jirascope</h1>
-      <form onSubmit={run} style={{ display: "grid", gap: 10, marginBottom: 20 }}>
-        <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-          <label>
-            Input:&nbsp;
-            <select value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
-              <option value="single">Single key</option>
-              <option value="list">List of keys</option>
-              <option value="jql">JQL</option>
-            </select>
-          </label>
-          <label>From <input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
-          <label>To <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
-          <label><input type="checkbox" checked={summarize} onChange={(e) => setSummarize(e.target.checked)} /> Summarize comments</label>
-        </div>
-        <textarea
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder={mode === "jql" ? "project = PROJ AND status = QA" : "PROJ-123 (or comma/space separated)"}
-          rows={2}
-          style={{ width: "100%", fontFamily: "monospace" }}
-        />
-        <button type="submit" disabled={loading} style={{ width: 140 }}>
-          {loading ? "Loading…" : "Run report"}
-        </button>
-      </form>
+    <div style={{ display: "flex", minHeight: "100vh" }}>
+      <QuerySidebar
+        queries={queries}
+        collapsed={collapsed}
+        onToggle={toggleCollapsed}
+        onLoad={handleLoad}
+        onDelete={handleDelete}
+        onSave={handleSave}
+        defaultTitle={defaultTitle(mode, value)}
+      />
 
-      {error && <div style={{ color: "#de350b", marginBottom: 12 }}>Error: {error}</div>}
-      {result?.truncated && (
-        <div style={{ color: "#974f0c", marginBottom: 12 }}>
-          Showing {result.tickets.length} of {result.total}+ tickets (truncated — narrow your JQL).
-        </div>
-      )}
+      <main style={{ flex: 1, padding: 24, minWidth: 0 }}>
+        <h1>Jirascope</h1>
+        <form onSubmit={run} style={{ display: "grid", gap: 10, marginBottom: 20 }}>
+          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+            <label>
+              Input:&nbsp;
+              <select value={mode} onChange={(e) => setMode(e.target.value as QueryMode)}>
+                <option value="single">Single key</option>
+                <option value="list">List of keys</option>
+                <option value="jql">JQL</option>
+              </select>
+            </label>
+            <label>
+              Range:&nbsp;
+              <select value={datePreset} onChange={(e) => setDatePreset(e.target.value as DatePreset)}>
+                {DATE_PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>{p.label}</option>
+                ))}
+              </select>
+            </label>
+            {datePreset === "custom" && (
+              <>
+                <label>From <input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
+                <label>To <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
+              </>
+            )}
+            <label><input type="checkbox" checked={summarize} onChange={(e) => setSummarize(e.target.checked)} /> Summarize comments</label>
+          </div>
+          <textarea
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder={mode === "jql" ? "project = PROJ AND status = QA" : "PROJ-123 (or comma/space separated)"}
+            rows={2}
+            style={{ width: "100%", fontFamily: "monospace" }}
+          />
+          <button type="submit" disabled={loading} style={{ width: 140 }}>
+            {loading ? "Loading…" : "Run report"}
+          </button>
+        </form>
 
-      {result && result.tickets.length > 0 && (
-        <SwimlaneGrid tickets={result.tickets} range={range} onSelect={setSelected} />
-      )}
-      {result && result.tickets.length === 0 && !error && (
-        <div style={{ color: "#6b778c" }}>No tickets matched.</div>
-      )}
-      {selectedVm && <TicketDetail vm={selectedVm} range={range} />}
-    </main>
+        {error && <div style={{ color: "#de350b", marginBottom: 12 }}>Error: {error}</div>}
+        {result?.truncated && (
+          <div style={{ color: "#974f0c", marginBottom: 12 }}>
+            Showing {result.tickets.length} of {result.total}+ tickets (truncated — narrow your JQL).
+          </div>
+        )}
+
+        {result && ranRange && result.tickets.length > 0 && (
+          <SwimlaneGrid tickets={result.tickets} range={ranRange} onSelect={setSelected} />
+        )}
+        {result && result.tickets.length === 0 && !error && (
+          <div style={{ color: "#6b778c" }}>No tickets matched.</div>
+        )}
+        {selectedVm && ranRange && <TicketDetail vm={selectedVm} range={ranRange} />}
+      </main>
+    </div>
   );
 }
