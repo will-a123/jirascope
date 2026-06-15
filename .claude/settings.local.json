@@ -6,7 +6,12 @@
       "Skill(claude-api)",
       "Bash(git add *)",
       "Bash(git commit -q -m 'Make comment summary model configurable via SUMMARY_MODEL env *)",
-      "Bash(git commit -q -m 'Add implementation plan for Jira change highlighter *)"
+      "Bash(git commit -q -m 'Add implementation plan for Jira change highlighter *)",
+      "Bash(npx tsc *)",
+      "Bash(npm test *)",
+      "Bash(git -C /Users/billgerba/Documents/code/jirascope add .gitignore .env.example next-env.d.ts next.config.mjs package-lock.json package.json tsconfig.json vitest.config.mts vitest.setup.ts src/)",
+      "Bash(git -C /Users/billgerba/Documents/code/jirascope status)",
+      "Bash(npx vitest *)"
     ]
   }
 }
