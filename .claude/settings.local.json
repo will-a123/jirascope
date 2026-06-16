@@ -11,7 +11,11 @@
       "Bash(npm test *)",
       "Bash(git -C /Users/billgerba/Documents/code/jirascope add .gitignore .env.example next-env.d.ts next.config.mjs package-lock.json package.json tsconfig.json vitest.config.mts vitest.setup.ts src/)",
       "Bash(git -C /Users/billgerba/Documents/code/jirascope status)",
-      "Bash(npx vitest *)"
+      "Bash(npx vitest *)",
+      "Skill(code-review)",
+      "Bash(node *)",
+      "Bash(npm run *)",
+      "Bash(git commit -q -m 'refactor: build Jira ticket links server-side from JIRA_BASE_URL *)"
     ]
   }
 }

@@ -2,7 +2,6 @@
 
 import type { TicketViewModel, DateRange } from "@/lib/types";
 import { statusBlocks, positionPct, statusColor } from "@/lib/swimlane";
-import { ticketUrl } from "@/lib/jira-links";
 import { Linkified } from "./Linkified";
 
 interface Props {
@@ -14,7 +13,7 @@ export function TicketDetail({ vm, range }: Props) {
   if (vm.error) {
     return <div style={{ padding: 16, color: "#de350b" }}>{vm.key}: {vm.error}</div>;
   }
-  const url = ticketUrl(vm.key);
+  const url = vm.browseUrl;
   return (
     <div style={{ padding: 16, borderTop: "2px solid #4c9aff", background: "#fafbfc", maxHeight: "50vh", overflowY: "auto" }}>
       <h3 style={{ margin: "0 0 4px" }}>

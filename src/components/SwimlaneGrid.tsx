@@ -2,7 +2,6 @@
 
 import type { TicketViewModel, DateRange } from "@/lib/types";
 import { statusBlocks, positionPct, statusColor } from "@/lib/swimlane";
-import { ticketUrl } from "@/lib/jira-links";
 
 interface Props {
   tickets: TicketViewModel[];
@@ -48,9 +47,9 @@ export function SwimlaneGrid({ tickets, range, onSelect, maxHeight = "70vh" }: P
           >
             <div style={{ fontWeight: 700, color: "#4c9aff", display: "flex", alignItems: "center", gap: 4 }}>
               {vm.key}
-              {ticketUrl(vm.key) && (
+              {vm.browseUrl && (
                 <a
-                  href={ticketUrl(vm.key)!}
+                  href={vm.browseUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}

@@ -30,7 +30,7 @@ async function buildOne(key: string, range: DateRange, summarize: boolean): Prom
     const comments = await fetchComments(key);
     const base = buildTicketModel(issue, histories, range);
     const commentSummary = summarize ? await summarizeComments(comments, range) : null;
-    return { ...base, comments, commentSummary };
+    return { ...base, comments, commentSummary, browseUrl: issueBrowseUrl(key) };
   } catch (err) {
     return {
       key,
@@ -43,9 +43,17 @@ async function buildOne(key: string, range: DateRange, summarize: boolean): Prom
       assigneeTimeline: [],
       commentSummary: null,
       comments: [],
+      browseUrl: issueBrowseUrl(key),
       error: err instanceof Error ? err.message : String(err),
     };
   }
+}
+
+// Build the Jira /browse URL from the server-side base URL. Done here (not in
+// the browser) so a single JIRA_BASE_URL env var serves both API calls and links.
+function issueBrowseUrl(key: string): string | null {
+  const base = process.env.JIRA_BASE_URL;
+  return base ? `${base.replace(/\/+$/, "")}/browse/${encodeURIComponent(key)}` : null;
 }
 
 export async function buildReport(

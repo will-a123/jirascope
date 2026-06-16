@@ -66,5 +66,6 @@ export interface TicketViewModel {
   assigneeTimeline: AssigneeBlock[];
   commentSummary: string | null;
   comments: CommentItem[];
+  browseUrl?: string | null;
   error?: string;
 }

@@ -36,6 +36,17 @@ describe("buildReport", () => {
     expect(summarizeComments).not.toHaveBeenCalled();
   });
 
+  it("builds a Jira browse URL from JIRA_BASE_URL", async () => {
+    process.env.JIRA_BASE_URL = "https://x.atlassian.net";
+    (jira.resolveKeys as any).mockResolvedValue({ keys: ["PROJ-1"], total: 1, truncated: false });
+    (jira.fetchIssueWithChangelog as any).mockResolvedValue({ issue: rawIssue("PROJ-1"), histories: [] });
+    (jira.fetchComments as any).mockResolvedValue([]);
+
+    const out = await buildReport({ mode: "single", value: "PROJ-1" }, range, false);
+    expect(out.tickets[0].browseUrl).toBe("https://x.atlassian.net/browse/PROJ-1");
+    delete process.env.JIRA_BASE_URL;
+  });
+
   it("isolates a failing ticket as an error row", async () => {
     (jira.resolveKeys as any).mockResolvedValue({ keys: ["OK-1", "BAD-1"], total: 2, truncated: false });
     (jira.fetchIssueWithChangelog as any).mockImplementation(async (k: string) => {
