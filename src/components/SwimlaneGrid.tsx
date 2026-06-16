@@ -2,6 +2,7 @@
 
 import type { TicketViewModel, DateRange } from "@/lib/types";
 import { statusBlocks, positionPct, statusColor } from "@/lib/swimlane";
+import { ticketUrl } from "@/lib/jira-links";
 
 interface Props {
   tickets: TicketViewModel[];
@@ -45,7 +46,22 @@ export function SwimlaneGrid({ tickets, range, onSelect, maxHeight = "70vh" }: P
             data-testid={`gutter-${vm.key}`}
             style={{ flex: `0 0 ${GUTTER}px`, position: "sticky", left: 0, zIndex: 2, background: "#fff", borderRight: "1px solid #eee", padding: 7, boxSizing: "border-box" }}
           >
-            <div style={{ fontWeight: 700, color: "#4c9aff" }}>{vm.key}</div>
+            <div style={{ fontWeight: 700, color: "#4c9aff", display: "flex", alignItems: "center", gap: 4 }}>
+              {vm.key}
+              {ticketUrl(vm.key) && (
+                <a
+                  href={ticketUrl(vm.key)!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={`Open ${vm.key} in Jira`}
+                  title={`Open ${vm.key} in Jira`}
+                  style={{ fontSize: 11, textDecoration: "none" }}
+                >
+                  ↗
+                </a>
+              )}
+            </div>
             <div style={{ color: "#42526e", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{vm.summary || (vm.error ? "—" : "")}</div>
             {vm.error ? (
               <div style={{ color: "#de350b", fontSize: 11 }}>{vm.error}</div>

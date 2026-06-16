@@ -2,6 +2,8 @@
 
 import type { TicketViewModel, DateRange } from "@/lib/types";
 import { statusBlocks, positionPct, statusColor } from "@/lib/swimlane";
+import { ticketUrl } from "@/lib/jira-links";
+import { Linkified } from "./Linkified";
 
 interface Props {
   vm: TicketViewModel;
@@ -12,9 +14,17 @@ export function TicketDetail({ vm, range }: Props) {
   if (vm.error) {
     return <div style={{ padding: 16, color: "#de350b" }}>{vm.key}: {vm.error}</div>;
   }
+  const url = ticketUrl(vm.key);
   return (
     <div style={{ padding: 16, borderTop: "2px solid #4c9aff", background: "#fafbfc", maxHeight: "50vh", overflowY: "auto" }}>
-      <h3 style={{ margin: "0 0 4px" }}>{vm.key} — {vm.summary}</h3>
+      <h3 style={{ margin: "0 0 4px" }}>
+        {url ? (
+          <a href={url} target="_blank" rel="noopener noreferrer">{vm.key}</a>
+        ) : (
+          vm.key
+        )}{" "}
+        — {vm.summary}
+      </h3>
       <div style={{ color: "#6b778c", fontSize: 12, marginBottom: 12 }}>
         Created {vm.created} · now {vm.currentAssignee ?? "Unassigned"}
       </div>
@@ -61,7 +71,7 @@ export function TicketDetail({ vm, range }: Props) {
           <summary style={{ cursor: "pointer", fontSize: 12 }}>Raw comments ({vm.comments.length})</summary>
           <ul style={{ fontSize: 12 }}>
             {vm.comments.map((c, i) => (
-              <li key={i}><strong>{c.author}</strong> ({c.created}): {c.body}</li>
+              <li key={i}><strong>{c.author}</strong> ({c.created}): <Linkified text={c.body} /></li>
             ))}
           </ul>
         </details>
