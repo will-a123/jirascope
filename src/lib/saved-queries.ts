@@ -48,6 +48,29 @@ export function removeQuery(id: string): SavedQuery[] {
   return next;
 }
 
+export function renameQuery(id: string, title: string): SavedQuery[] {
+  const next = loadQueries().map((q) => (q.id === id ? { ...q, title } : q));
+  persist(next);
+  return next;
+}
+
+// Persist an explicit ordering (used after a drag-reorder).
+export function saveAll(queries: SavedQuery[]): SavedQuery[] {
+  persist(queries);
+  return queries;
+}
+
+// Pure array move: returns a copy with the item at `from` relocated to `to`.
+export function move<T>(arr: T[], from: number, to: number): T[] {
+  if (from === to || from < 0 || to < 0 || from >= arr.length || to >= arr.length) {
+    return arr.slice();
+  }
+  const copy = arr.slice();
+  const [item] = copy.splice(from, 1);
+  copy.splice(to, 0, item);
+  return copy;
+}
+
 export function defaultTitle(mode: QueryMode, value: string): string {
   const label = mode === "single" ? "Single" : mode === "list" ? "List" : "JQL";
   const snippet = value.trim().slice(0, 32);

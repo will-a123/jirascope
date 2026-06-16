@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { loadQueries, addQuery, removeQuery, defaultTitle, type SavedQuery } from "./saved-queries";
+import { loadQueries, addQuery, removeQuery, renameQuery, saveAll, move, defaultTitle, type SavedQuery } from "./saved-queries";
 
 const base: Omit<SavedQuery, "id"> = {
   title: "My query",
@@ -37,9 +37,39 @@ describe("saved-queries CRUD", () => {
     expect(loadQueries()).toHaveLength(1);
   });
 
+  it("renames a query by id and persists", () => {
+    addQuery(base);
+    const [q] = loadQueries();
+    const after = renameQuery(q.id, "Renamed");
+    expect(after[0].title).toBe("Renamed");
+    expect(loadQueries()[0].title).toBe("Renamed");
+  });
+
+  it("saveAll persists an explicit order", () => {
+    const a = addQuery({ ...base, title: "A" });
+    const b = addQuery({ ...base, title: "B" });
+    expect(b.map((q) => q.title)).toEqual(["A", "B"]);
+    const reordered = saveAll([b[1], b[0]]);
+    expect(reordered.map((q) => q.title)).toEqual(["B", "A"]);
+    expect(loadQueries().map((q) => q.title)).toEqual(["B", "A"]);
+  });
+
   it("survives corrupt storage by returning []", () => {
     localStorage.setItem("jirascope.savedQueries", "{not json");
     expect(loadQueries()).toEqual([]);
+  });
+});
+
+describe("move", () => {
+  it("relocates an item forward", () => {
+    expect(move(["a", "b", "c"], 0, 2)).toEqual(["b", "c", "a"]);
+  });
+  it("relocates an item backward", () => {
+    expect(move(["a", "b", "c"], 2, 0)).toEqual(["c", "a", "b"]);
+  });
+  it("returns a copy unchanged for a no-op or out-of-range move", () => {
+    expect(move(["a", "b"], 1, 1)).toEqual(["a", "b"]);
+    expect(move(["a", "b"], 0, 9)).toEqual(["a", "b"]);
   });
 });
 

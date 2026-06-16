@@ -10,6 +10,8 @@ import {
   loadQueries,
   addQuery,
   removeQuery,
+  renameQuery,
+  saveAll,
   defaultTitle,
   type SavedQuery,
   type QueryMode,
@@ -84,6 +86,14 @@ export default function Home() {
     setQueries(removeQuery(id));
   }
 
+  function handleRename(id: string, title: string) {
+    setQueries(renameQuery(id, title));
+  }
+
+  function handleReorder(next: SavedQuery[]) {
+    setQueries(saveAll(next));
+  }
+
   async function run(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
@@ -121,6 +131,8 @@ export default function Home() {
         onToggle={toggleCollapsed}
         onLoad={handleLoad}
         onDelete={handleDelete}
+        onRename={handleRename}
+        onReorder={handleReorder}
         onSave={handleSave}
         defaultTitle={defaultTitle(mode, value)}
       />
