@@ -70,22 +70,32 @@ export function SwimlaneGrid({ tickets, range, onSelect, maxHeight = "70vh" }: P
               </div>
             )}
           </div>
-          <div style={{ position: "relative", flex: 1, minHeight: 34 }}>
+          <div style={{ position: "relative", flex: 1, minHeight: 52 }}>
             {!vm.error &&
               statusBlocks(vm, range).map((b, i) => {
                 const left = positionPct(b.start, range);
                 const width = positionPct(b.end, range) - left;
+                const change = vm.statusChanges.find((c) => c.at === b.start);
+                const assignee = vm.assigneeTimeline.find(
+                  (a) => Date.parse(a.start) <= Date.parse(b.start) && Date.parse(a.end) >= Date.parse(b.end),
+                )?.assignee;
                 return (
                   <div
                     key={i}
                     title={`${b.status ?? "?"} (${b.start} → ${b.end})`}
                     style={{
-                      position: "absolute", left: `${left}%`, width: `${width}%`, top: 5, height: 24,
-                      background: statusColor(b.status), color: "#fff", fontSize: 10, fontWeight: 600,
-                      borderRadius: 3, overflow: "hidden", whiteSpace: "nowrap", padding: "4px 5px", boxSizing: "border-box",
+                      position: "absolute", left: `${left}%`, width: `${width}%`, top: 4, height: 44,
+                      background: statusColor(b.status), color: "#fff",
+                      borderRadius: 4, overflow: "hidden", padding: "4px 6px", boxSizing: "border-box",
+                      display: "flex", flexDirection: "column", justifyContent: "center",
                     }}
                   >
-                    {b.status}
+                    <span style={{ fontSize: 11, fontWeight: 700, whiteSpace: "nowrap", textOverflow: "ellipsis", overflow: "hidden" }}>
+                      {b.status}
+                    </span>
+                    <span style={{ fontSize: 9, opacity: 0.92, whiteSpace: "nowrap", textOverflow: "ellipsis", overflow: "hidden" }}>
+                      {change ? `✎ ${change.by}` : "✎ —"}{assignee ? ` · @${assignee}` : ""}
+                    </span>
                   </div>
                 );
               })}

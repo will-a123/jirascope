@@ -15,7 +15,8 @@
       "Skill(code-review)",
       "Bash(node *)",
       "Bash(npm run *)",
-      "Bash(git commit -q -m 'refactor: build Jira ticket links server-side from JIRA_BASE_URL *)"
+      "Bash(git commit -q -m 'refactor: build Jira ticket links server-side from JIRA_BASE_URL *)",
+      "Bash(git commit -q -m 'feat: taller swimlane bars showing change author and assignee inline *)"
     ]
   }
 }
