@@ -2,6 +2,7 @@
 
 import type { TicketViewModel, DateRange } from "@/lib/types";
 import { statusBlocks, positionPct, statusColor } from "@/lib/swimlane";
+import { Badge } from "@/components/ui/badge";
 
 interface Props {
   tickets: TicketViewModel[];
@@ -66,6 +67,12 @@ export function SwimlaneGrid({ tickets, range, selectedKey, onSelect, maxHeight 
               )}
             </div>
             <div className="truncate text-foreground">{vm.summary || (vm.error ? "—" : "")}</div>
+            {!vm.error && (vm.issueType || vm.priority) && (
+              <div className="mt-0.5 flex flex-wrap gap-1">
+                {vm.issueType && <Badge variant="secondary" className="px-1 py-0 text-[10px]">{vm.issueType}</Badge>}
+                {vm.priority && <Badge variant="outline" className="px-1 py-0 text-[10px]">{vm.priority}</Badge>}
+              </div>
+            )}
             {vm.error ? (
               <div className="text-xs text-destructive">{vm.error}</div>
             ) : (
