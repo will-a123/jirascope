@@ -200,6 +200,7 @@ export default function Home() {
           <SwimlaneGrid
             tickets={result.tickets}
             range={ranRange}
+            selectedKey={selected}
             onSelect={setSelected}
             maxHeight={selectedVm ? "45vh" : "75vh"}
           />

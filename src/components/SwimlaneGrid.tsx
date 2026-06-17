@@ -6,7 +6,8 @@ import { statusBlocks, positionPct, statusColor } from "@/lib/swimlane";
 interface Props {
   tickets: TicketViewModel[];
   range: DateRange;
-  onSelect: (key: string) => void;
+  selectedKey: string | null;
+  onSelect: (key: string | null) => void;
   maxHeight?: string;
 }
 
@@ -24,7 +25,7 @@ function dayTicks(range: DateRange): string[] {
   return out;
 }
 
-export function SwimlaneGrid({ tickets, range, onSelect, maxHeight = "70vh" }: Props) {
+export function SwimlaneGrid({ tickets, range, selectedKey, onSelect, maxHeight = "70vh" }: Props) {
   const ticks = dayTicks(range);
   return (
     <div style={{ overflow: "auto", maxHeight, border: "1px solid #ddd", fontSize: 13 }}>
@@ -40,7 +41,11 @@ export function SwimlaneGrid({ tickets, range, onSelect, maxHeight = "70vh" }: P
       </div>
 
       {tickets.map((vm) => (
-        <div key={vm.key} style={{ display: "flex", borderBottom: "1px solid #eee", cursor: "pointer" }} onClick={() => onSelect(vm.key)}>
+        <div
+          key={vm.key}
+          style={{ display: "flex", borderBottom: "1px solid #eee", cursor: "pointer", background: selectedKey === vm.key ? "#e9f2ff" : undefined }}
+          onClick={() => onSelect(selectedKey === vm.key ? null : vm.key)}
+        >
           <div
             data-testid={`gutter-${vm.key}`}
             style={{ flex: `0 0 ${GUTTER}px`, position: "sticky", left: 0, zIndex: 2, background: "#fff", borderRight: "1px solid #eee", padding: 7, boxSizing: "border-box" }}
@@ -82,7 +87,7 @@ export function SwimlaneGrid({ tickets, range, onSelect, maxHeight = "70vh" }: P
                 return (
                   <div
                     key={i}
-                    title={`${b.status ?? "?"} (${b.start} → ${b.end})`}
+                    title={`${b.status ?? "?"}\nchanged by: ${change?.by ?? "—"}\nassignee: ${assignee ?? "Unassigned"}\n${b.start} → ${b.end}`}
                     style={{
                       position: "absolute", left: `${left}%`, width: `${width}%`, top: 4, height: 44,
                       background: statusColor(b.status), color: "#fff",
