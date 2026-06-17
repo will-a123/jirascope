@@ -8,6 +8,7 @@ import { QuerySidebar } from "@/components/QuerySidebar";
 import { ResultsToolbar } from "@/components/ResultsToolbar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { controlCls } from "@/lib/ui";
 import { resolveRange, DATE_PRESETS, type DatePreset } from "@/lib/date-presets";
 import {
@@ -172,6 +173,9 @@ export default function Home() {
               {MODE_LABEL[mode]}: {value.trim().slice(0, 60)} · {DATE_PRESETS.find((p) => p.id === datePreset)?.label}
             </span>
           )}
+          <div className="ml-auto">
+            <ThemeToggle />
+          </div>
         </div>
 
         {!controlsCollapsed && (

@@ -122,10 +122,10 @@ export function QuerySidebar({
                   >
                     {q.title}
                   </button>
-                  <Button variant="ghost" size="icon" className="size-7" aria-label={`Rename ${q.title}`} onClick={() => startRename(q)}>
+                  <Button variant="ghost" size="icon-xs" aria-label={`Rename ${q.title}`} onClick={() => startRename(q)}>
                     ✎
                   </Button>
-                  <Button variant="ghost" size="icon" className="size-7 text-destructive" aria-label={`Delete ${q.title}`} onClick={() => onDelete(q.id)}>
+                  <Button variant="ghost" size="icon-xs" className="text-destructive" aria-label={`Delete ${q.title}`} onClick={() => onDelete(q.id)}>
                     ✕
                   </Button>
                 </>

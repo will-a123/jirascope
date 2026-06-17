@@ -54,7 +54,13 @@ export function ResultsToolbar({
         const options = uniqueValues(tickets, facet);
         return (
           <details key={facet} className="relative">
-            <summary className="flex cursor-pointer list-none items-center rounded-md border bg-background px-3 py-1.5 shadow-xs hover:bg-accent">
+            <summary
+              className={
+                selected.length > 0
+                  ? "flex h-8 cursor-pointer list-none items-center rounded-md border border-primary bg-primary px-3 text-primary-foreground shadow-xs"
+                  : "flex h-8 cursor-pointer list-none items-center rounded-md border bg-background px-3 shadow-xs hover:bg-accent"
+              }
+            >
               {label}{selected.length > 0 ? ` (${selected.length})` : ""}
             </summary>
             <div className="absolute z-10 mt-1 max-h-60 min-w-44 overflow-y-auto rounded-md border bg-popover p-2 text-popover-foreground shadow-md">
@@ -88,8 +94,8 @@ export function ResultsToolbar({
       </label>
       <Button
         variant="outline"
-        size="sm"
         type="button"
+        className="h-8"
         aria-label="Toggle sort direction"
         onClick={() => onSortChange({ ...sort, dir: sort.dir === "asc" ? "desc" : "asc" })}
       >
@@ -97,9 +103,9 @@ export function ResultsToolbar({
       </Button>
 
       {anyFilter && (
-        <Button variant="ghost" size="sm" type="button" onClick={onClearFilters}>
+        <button type="button" onClick={onClearFilters} className="text-muted-foreground hover:underline">
           Clear filters
-        </Button>
+        </button>
       )}
 
       <span className="ml-auto text-muted-foreground">
