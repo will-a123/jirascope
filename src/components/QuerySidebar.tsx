@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { move, type SavedQuery } from "@/lib/saved-queries";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface Props {
   queries: SavedQuery[];
@@ -33,10 +35,10 @@ export function QuerySidebar({
 
   if (collapsed) {
     return (
-      <div style={{ flex: "0 0 auto", borderRight: "1px solid #ddd", padding: 8 }}>
-        <button aria-label="Expand saved queries" title="Saved queries" onClick={onToggle} style={{ cursor: "pointer" }}>
+      <div className="shrink-0 border-r bg-sidebar p-2">
+        <Button variant="ghost" size="icon" aria-label="Expand saved queries" title="Saved queries" onClick={onToggle}>
           »
-        </button>
+        </Button>
       </div>
     );
   }
@@ -64,29 +66,29 @@ export function QuerySidebar({
   }
 
   return (
-    <aside style={{ flex: "0 0 260px", borderRight: "1px solid #ddd", padding: 12, boxSizing: "border-box" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <strong>Saved queries</strong>
-        <button aria-label="Collapse saved queries" onClick={onToggle} style={{ cursor: "pointer" }}>
+    <aside className="w-64 shrink-0 border-r bg-sidebar p-3 text-sidebar-foreground">
+      <div className="mb-3 flex items-center justify-between">
+        <span className="text-sm font-semibold">Saved queries</span>
+        <Button variant="ghost" size="icon" aria-label="Collapse saved queries" onClick={onToggle}>
           «
-        </button>
+        </Button>
       </div>
 
-      <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
-        <input
+      <div className="mb-3 flex gap-2">
+        <Input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={defaultTitle}
           aria-label="Saved query title"
-          style={{ flex: 1, minWidth: 0 }}
+          className="h-8 flex-1"
         />
-        <button onClick={save} style={{ cursor: "pointer" }}>Save</button>
+        <Button size="sm" onClick={save}>Save</Button>
       </div>
 
       {queries.length === 0 ? (
-        <div style={{ color: "#6b778c", fontSize: 13 }}>No saved queries</div>
+        <div className="text-sm text-muted-foreground">No saved queries</div>
       ) : (
-        <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+        <ul className="flex flex-col gap-1">
           {queries.map((q, i) => (
             <li
               key={q.id}
@@ -95,46 +97,37 @@ export function QuerySidebar({
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => drop(i)}
               data-testid={`query-${q.id}`}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 4,
-                marginBottom: 4,
-                padding: "2px 0",
-                opacity: dragIndex === i ? 0.5 : 1,
-              }}
+              className={`flex items-center gap-1 rounded-md px-1 py-0.5 hover:bg-sidebar-accent ${dragIndex === i ? "opacity-50" : ""}`}
             >
               {editingId === q.id ? (
-                <>
-                  <input
-                    value={editDraft}
-                    autoFocus
-                    aria-label={`Rename ${q.title}`}
-                    onChange={(e) => setEditDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") commitRename(q);
-                      if (e.key === "Escape") setEditingId(null);
-                    }}
-                    onBlur={() => commitRename(q)}
-                    style={{ flex: 1, minWidth: 0 }}
-                  />
-                </>
+                <Input
+                  value={editDraft}
+                  autoFocus
+                  aria-label={`Rename ${q.title}`}
+                  onChange={(e) => setEditDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") commitRename(q);
+                    if (e.key === "Escape") setEditingId(null);
+                  }}
+                  onBlur={() => commitRename(q)}
+                  className="h-8 flex-1"
+                />
               ) : (
                 <>
-                  <span aria-hidden style={{ cursor: "grab", color: "#97a0af" }}>⠿</span>
+                  <span aria-hidden className="cursor-grab text-muted-foreground select-none">⠿</span>
                   <button
                     onClick={() => onLoad(q)}
                     title={q.title}
-                    style={{ flex: 1, minWidth: 0, textAlign: "left", cursor: "pointer", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                    className="min-w-0 flex-1 truncate rounded px-1 py-1 text-left text-sm hover:underline"
                   >
                     {q.title}
                   </button>
-                  <button aria-label={`Rename ${q.title}`} onClick={() => startRename(q)} style={{ cursor: "pointer" }}>
+                  <Button variant="ghost" size="icon" className="size-7" aria-label={`Rename ${q.title}`} onClick={() => startRename(q)}>
                     ✎
-                  </button>
-                  <button aria-label={`Delete ${q.title}`} onClick={() => onDelete(q.id)} style={{ cursor: "pointer", color: "#de350b" }}>
+                  </Button>
+                  <Button variant="ghost" size="icon" className="size-7 text-destructive" aria-label={`Delete ${q.title}`} onClick={() => onDelete(q.id)}>
                     ✕
-                  </button>
+                  </Button>
                 </>
               )}
             </li>

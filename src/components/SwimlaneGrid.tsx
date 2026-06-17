@@ -28,8 +28,8 @@ function dayTicks(range: DateRange): string[] {
 export function SwimlaneGrid({ tickets, range, selectedKey, onSelect, maxHeight = "70vh" }: Props) {
   const ticks = dayTicks(range);
   return (
-    <div style={{ overflow: "auto", maxHeight, border: "1px solid #ddd", fontSize: 13 }}>
-      <div style={{ display: "flex", position: "sticky", top: 0, zIndex: 3, background: "#fff" }} data-testid="date-header">
+    <div className="overflow-auto rounded-lg border bg-card text-[13px] shadow-sm" style={{ maxHeight }}>
+      <div className="bg-card" style={{ display: "flex", position: "sticky", top: 0, zIndex: 3 }} data-testid="date-header">
         <div style={{ flex: `0 0 ${GUTTER}px`, position: "sticky", left: 0, zIndex: 4, background: "#fff", borderBottom: "1px solid #444", borderRight: "1px solid #eee", padding: 6, fontWeight: 700 }}>
           Ticket
         </div>

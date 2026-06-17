@@ -6,6 +6,9 @@ import { SwimlaneGrid } from "@/components/SwimlaneGrid";
 import { TicketDetail } from "@/components/TicketDetail";
 import { QuerySidebar } from "@/components/QuerySidebar";
 import { ResultsToolbar } from "@/components/ResultsToolbar";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { controlCls } from "@/lib/ui";
 import { resolveRange, DATE_PRESETS, type DatePreset } from "@/lib/date-presets";
 import {
   applyFilterSort,
@@ -145,7 +148,7 @@ export default function Home() {
   }
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
+    <div className="flex min-h-screen bg-background text-foreground">
       <QuerySidebar
         queries={queries}
         collapsed={collapsed}
@@ -158,61 +161,71 @@ export default function Home() {
         defaultTitle={defaultTitle(mode, value)}
       />
 
-      <main style={{ flex: 1, padding: 24, minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: controlsCollapsed ? 12 : 0 }}>
-          <h1 style={{ margin: 0 }}>Jirascope</h1>
-          <button type="button" onClick={toggleControls} style={{ cursor: "pointer" }}>
+      <main className="min-w-0 flex-1 p-6">
+        <div className="mb-3 flex items-center gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">Jirascope</h1>
+          <Button variant="ghost" size="sm" type="button" onClick={toggleControls}>
             {controlsCollapsed ? "▸ Show controls" : "▾ Hide controls"}
-          </button>
+          </Button>
           {controlsCollapsed && value.trim() && (
-            <span style={{ color: "#6b778c", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <span className="truncate text-sm text-muted-foreground">
               {MODE_LABEL[mode]}: {value.trim().slice(0, 60)} · {DATE_PRESETS.find((p) => p.id === datePreset)?.label}
             </span>
           )}
         </div>
+
         {!controlsCollapsed && (
-        <form onSubmit={run} style={{ display: "grid", gap: 10, margin: "12px 0 20px" }}>
-          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-            <label>
-              Input:&nbsp;
-              <select value={mode} onChange={(e) => setMode(e.target.value as QueryMode)}>
-                <option value="single">Single key</option>
-                <option value="list">List of keys</option>
-                <option value="jql">JQL</option>
-              </select>
-            </label>
-            <label>
-              Range:&nbsp;
-              <select value={datePreset} onChange={(e) => setDatePreset(e.target.value as DatePreset)}>
-                {DATE_PRESETS.map((p) => (
-                  <option key={p.id} value={p.id}>{p.label}</option>
-                ))}
-              </select>
-            </label>
-            {datePreset === "custom" && (
-              <>
-                <label>From <input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
-                <label>To <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
-              </>
-            )}
-            <label><input type="checkbox" checked={summarize} onChange={(e) => setSummarize(e.target.checked)} /> Summarize comments</label>
-          </div>
-          <textarea
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder={mode === "jql" ? "project = PROJ AND status = QA" : "PROJ-123 (or comma/space separated)"}
-            rows={2}
-            style={{ width: "100%", fontFamily: "monospace" }}
-          />
-          <button type="submit" disabled={loading} style={{ width: 140 }}>
-            {loading ? "Loading…" : "Run report"}
-          </button>
-        </form>
+          <Card className="mb-5 p-4">
+            <form onSubmit={run} className="grid gap-3">
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <label className="flex items-center gap-1">
+                  Input:
+                  <select value={mode} onChange={(e) => setMode(e.target.value as QueryMode)} className={controlCls}>
+                    <option value="single">Single key</option>
+                    <option value="list">List of keys</option>
+                    <option value="jql">JQL</option>
+                  </select>
+                </label>
+                <label className="flex items-center gap-1">
+                  Range:
+                  <select value={datePreset} onChange={(e) => setDatePreset(e.target.value as DatePreset)} className={controlCls}>
+                    {DATE_PRESETS.map((p) => (
+                      <option key={p.id} value={p.id}>{p.label}</option>
+                    ))}
+                  </select>
+                </label>
+                {datePreset === "custom" && (
+                  <>
+                    <label className="flex items-center gap-1">From <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={controlCls} /></label>
+                    <label className="flex items-center gap-1">To <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className={controlCls} /></label>
+                  </>
+                )}
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={summarize} onChange={(e) => setSummarize(e.target.checked)} className="size-4 accent-primary" />
+                  Summarize comments
+                </label>
+              </div>
+              <textarea
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                placeholder={mode === "jql" ? "project = PROJ AND status = QA" : "PROJ-123 (or comma/space separated)"}
+                rows={2}
+                className={`${controlCls} h-auto w-full py-2 font-mono`}
+              />
+              <Button type="submit" disabled={loading} className="w-36">
+                {loading ? "Loading…" : "Run report"}
+              </Button>
+            </form>
+          </Card>
         )}
 
-        {error && <div style={{ color: "#de350b", marginBottom: 12 }}>Error: {error}</div>}
+        {error && (
+          <div className="mb-3 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </div>
+        )}
         {result?.truncated && (
-          <div style={{ color: "#974f0c", marginBottom: 12 }}>
+          <div className="mb-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
             Showing {result.tickets.length} of {result.total}+ tickets (truncated — narrow your JQL).
           </div>
         )}
@@ -239,10 +252,10 @@ export default function Home() {
           />
         )}
         {result && result.tickets.length === 0 && !error && (
-          <div style={{ color: "#6b778c" }}>No tickets matched.</div>
+          <div className="text-sm text-muted-foreground">No tickets matched.</div>
         )}
         {result && result.tickets.length > 0 && displayed.length === 0 && (
-          <div style={{ color: "#6b778c" }}>No tickets match the current filters.</div>
+          <div className="text-sm text-muted-foreground">No tickets match the current filters.</div>
         )}
         {selectedVm && ranRange && <TicketDetail vm={selectedVm} range={ranRange} />}
       </main>
