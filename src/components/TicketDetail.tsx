@@ -26,6 +26,8 @@ export function TicketDetail({ vm, range }: Props) {
       </h3>
       <div style={{ color: "#6b778c", fontSize: 12, marginBottom: 12 }}>
         Created {vm.created} · now {vm.currentAssignee ?? "Unassigned"}
+        {vm.issueType ? ` · ${vm.issueType}` : ""}
+        {vm.priority ? ` · ${vm.priority}` : ""}
       </div>
 
       <div style={{ position: "relative", height: 56, marginBottom: 16 }}>

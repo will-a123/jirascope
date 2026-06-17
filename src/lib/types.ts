@@ -20,6 +20,8 @@ export interface RawIssue {
     created: string;
     status: { name: string };
     assignee: { displayName: string } | null;
+    issuetype?: { name: string } | null;
+    priority?: { name: string } | null;
   };
   changelog?: { histories: RawHistory[]; total?: number; maxResults?: number };
 }
@@ -60,6 +62,8 @@ export interface TicketViewModel {
   summary: string;
   created: string;
   currentAssignee: string | null;
+  issueType?: string | null;
+  priority?: string | null;
   statusAtStart: string | null;
   statusChanges: StatusChange[];
   finalStatus: string | null;

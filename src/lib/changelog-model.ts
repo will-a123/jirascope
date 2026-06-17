@@ -69,6 +69,8 @@ export function buildTicketModel(
     summary: issue.fields.summary,
     created: issue.fields.created,
     currentAssignee: issue.fields.assignee?.displayName ?? null,
+    issueType: issue.fields.issuetype?.name ?? null,
+    priority: issue.fields.priority?.name ?? null,
     statusAtStart,
     statusChanges,
     finalStatus,

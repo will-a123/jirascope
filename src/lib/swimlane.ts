@@ -28,13 +28,21 @@ export function positionPct(iso: string, range: DateRange): number {
   return ((ms(iso) - ms(range.start)) / span) * 100;
 }
 
+// Widely-spaced hues so adjacent lifecycle states never look alike.
 const PALETTE: Record<string, string> = {
-  todo: "#8993a4",
-  "in progress": "#4c9aff",
-  "in review": "#a368ff",
-  qa: "#ffab00",
-  reopened: "#ff5630",
-  done: "#36b37e",
+  new: "#00b8d9", // cyan
+  "to do": "#5e6c84", // slate grey
+  todo: "#5e6c84",
+  open: "#5e6c84",
+  backlog: "#403294", // deep indigo
+  "in progress": "#2684ff", // blue
+  "in review": "#8777d9", // violet
+  qa: "#ffab00", // amber
+  blocked: "#bf2600", // dark red
+  reopened: "#e91e63", // magenta
+  done: "#36b37e", // green
+  closed: "#36b37e",
+  resolved: "#36b37e",
 };
 
 export function statusColor(status: string | null): string {

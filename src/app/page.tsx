@@ -1,11 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { TicketViewModel, DateRange } from "@/lib/types";
 import { SwimlaneGrid } from "@/components/SwimlaneGrid";
 import { TicketDetail } from "@/components/TicketDetail";
 import { QuerySidebar } from "@/components/QuerySidebar";
+import { ResultsToolbar } from "@/components/ResultsToolbar";
 import { resolveRange, DATE_PRESETS, type DatePreset } from "@/lib/date-presets";
+import {
+  applyFilterSort,
+  toggleFilter,
+  EMPTY_FILTERS,
+  type Filters,
+  type Sort,
+  type Facet,
+} from "@/lib/ticket-filter-sort";
 import {
   loadQueries,
   addQuery,
@@ -45,6 +54,8 @@ export default function Home() {
   const [queries, setQueries] = useState<SavedQuery[]>([]);
   const [collapsed, setCollapsed] = useState(false);
   const [controlsCollapsed, setControlsCollapsed] = useState(false);
+  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [sort, setSort] = useState<Sort>({ field: "key", dir: "asc" });
 
   // localStorage is client-only — read after mount.
   useEffect(() => {
@@ -100,6 +111,7 @@ export default function Home() {
     setError(null);
     setResult(null);
     setSelected(null);
+    setFilters(EMPTY_FILTERS);
     const range = resolveRange(datePreset, { start, end });
     setRanRange(range);
     try {
@@ -122,6 +134,15 @@ export default function Home() {
   }
 
   const selectedVm = result?.tickets.find((t) => t.key === selected) ?? null;
+
+  const displayed = useMemo(
+    () => (result ? applyFilterSort(result.tickets, filters, sort) : []),
+    [result, filters, sort],
+  );
+
+  function handleToggleFilter(facet: Facet, value: string) {
+    setFilters((f) => toggleFilter(f, facet, value));
+  }
 
   return (
     <div style={{ display: "flex", minHeight: "100vh" }}>
@@ -196,9 +217,21 @@ export default function Home() {
           </div>
         )}
 
-        {result && ranRange && result.tickets.length > 0 && (
-          <SwimlaneGrid
+        {result && result.tickets.length > 0 && (
+          <ResultsToolbar
             tickets={result.tickets}
+            filters={filters}
+            onToggleFilter={handleToggleFilter}
+            onClearFilters={() => setFilters(EMPTY_FILTERS)}
+            sort={sort}
+            onSortChange={setSort}
+            shown={displayed.length}
+            total={result.tickets.length}
+          />
+        )}
+        {result && ranRange && displayed.length > 0 && (
+          <SwimlaneGrid
+            tickets={displayed}
             range={ranRange}
             selectedKey={selected}
             onSelect={setSelected}
@@ -207,6 +240,9 @@ export default function Home() {
         )}
         {result && result.tickets.length === 0 && !error && (
           <div style={{ color: "#6b778c" }}>No tickets matched.</div>
+        )}
+        {result && result.tickets.length > 0 && displayed.length === 0 && (
+          <div style={{ color: "#6b778c" }}>No tickets match the current filters.</div>
         )}
         {selectedVm && ranRange && <TicketDetail vm={selectedVm} range={ranRange} />}
       </main>
