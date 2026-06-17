@@ -63,7 +63,7 @@ export function ResultsToolbar({
             >
               {label}{selected.length > 0 ? ` (${selected.length})` : ""}
             </summary>
-            <div className="absolute z-10 mt-1 max-h-60 min-w-44 overflow-y-auto rounded-md border bg-popover p-2 text-popover-foreground shadow-md">
+            <div className="absolute z-50 mt-1 max-h-60 min-w-44 overflow-y-auto rounded-md border bg-popover p-2 text-popover-foreground shadow-md">
               {options.map((v) => (
                 <label key={v} className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded px-1 py-1 hover:bg-accent">
                   <input
