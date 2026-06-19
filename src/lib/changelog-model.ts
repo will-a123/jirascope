@@ -5,6 +5,7 @@ import type {
   StatusChange,
   TicketViewModel,
 } from "./types";
+import { descriptionText } from "./adf";
 
 const ms = (iso: string): number => Date.parse(iso);
 
@@ -71,6 +72,7 @@ export function buildTicketModel(
     currentAssignee: issue.fields.assignee?.displayName ?? null,
     issueType: issue.fields.issuetype?.name ?? null,
     priority: issue.fields.priority?.name ?? null,
+    description: descriptionText(issue.fields.description),
     statusAtStart,
     statusChanges,
     finalStatus,

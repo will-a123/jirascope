@@ -3,6 +3,7 @@
 import type { TicketViewModel, DateRange } from "@/lib/types";
 import { statusBlocks, positionPct, statusColor } from "@/lib/swimlane";
 import { Badge } from "@/components/ui/badge";
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
 
 interface Props {
   tickets: TicketViewModel[];
@@ -50,36 +51,51 @@ export function SwimlaneGrid({ tickets, range, selectedKey, onSelect, maxHeight 
             className="z-20 w-56 shrink-0 border-r bg-card p-2"
             style={{ position: "sticky", left: 0 }}
           >
-            <div className="flex items-center gap-1 font-bold text-primary">
-              {vm.key}
-              {vm.browseUrl && (
-                <a
-                  href={vm.browseUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  aria-label={`Open ${vm.key} in Jira`}
-                  title={`Open ${vm.key} in Jira`}
-                  className="text-xs no-underline"
-                >
-                  ↗
-                </a>
+            <HoverCard>
+              <HoverCardTrigger render={<div className="cursor-default" />}>
+                <div className="flex items-center gap-1 font-bold text-primary">
+                  {vm.key}
+                  {vm.browseUrl && (
+                    <a
+                      href={vm.browseUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      aria-label={`Open ${vm.key} in Jira`}
+                      title={`Open ${vm.key} in Jira`}
+                      className="text-xs no-underline"
+                    >
+                      ↗
+                    </a>
+                  )}
+                </div>
+                <div className="truncate text-foreground">{vm.summary || (vm.error ? "—" : "")}</div>
+                {!vm.error && (vm.issueType || vm.priority) && (
+                  <div className="mt-0.5 flex flex-wrap gap-1">
+                    {vm.issueType && <Badge variant="secondary" className="px-1 py-0 text-[10px]">{vm.issueType}</Badge>}
+                    {vm.priority && <Badge variant="outline" className="px-1 py-0 text-[10px]">{vm.priority}</Badge>}
+                  </div>
+                )}
+                {vm.error ? (
+                  <div className="text-xs text-destructive">{vm.error}</div>
+                ) : (
+                  <div className="text-xs text-muted-foreground">
+                    {vm.statusAtStart ?? "?"} → {vm.finalStatus ?? "?"} · {vm.currentAssignee ?? "Unassigned"}
+                  </div>
+                )}
+              </HoverCardTrigger>
+              {!vm.error && (
+                <HoverCardContent className="w-80">
+                  <div className="font-semibold text-primary">{vm.key}</div>
+                  <div className="mt-0.5 text-sm font-medium">{vm.summary}</div>
+                  {vm.description ? (
+                    <p className="mt-2 line-clamp-6 text-xs whitespace-pre-wrap text-muted-foreground">{vm.description}</p>
+                  ) : (
+                    <p className="mt-2 text-xs text-muted-foreground italic">No description</p>
+                  )}
+                </HoverCardContent>
               )}
-            </div>
-            <div className="truncate text-foreground">{vm.summary || (vm.error ? "—" : "")}</div>
-            {!vm.error && (vm.issueType || vm.priority) && (
-              <div className="mt-0.5 flex flex-wrap gap-1">
-                {vm.issueType && <Badge variant="secondary" className="px-1 py-0 text-[10px]">{vm.issueType}</Badge>}
-                {vm.priority && <Badge variant="outline" className="px-1 py-0 text-[10px]">{vm.priority}</Badge>}
-              </div>
-            )}
-            {vm.error ? (
-              <div className="text-xs text-destructive">{vm.error}</div>
-            ) : (
-              <div className="text-xs text-muted-foreground">
-                {vm.statusAtStart ?? "?"} → {vm.finalStatus ?? "?"} · {vm.currentAssignee ?? "Unassigned"}
-              </div>
-            )}
+            </HoverCard>
           </div>
           <div className="relative min-h-13 flex-1">
             {!vm.error &&

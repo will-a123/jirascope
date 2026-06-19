@@ -81,7 +81,7 @@ export async function fetchIssueWithChangelog(
   key: string,
 ): Promise<{ issue: RawIssue; histories: RawHistory[] }> {
   const res = await jiraGet(
-    `/rest/api/3/issue/${encodeURIComponent(key)}?expand=changelog&fields=summary,created,status,assignee,issuetype,priority`,
+    `/rest/api/3/issue/${encodeURIComponent(key)}?expand=changelog&fields=summary,created,status,assignee,issuetype,priority,description`,
   );
   const issue = await okJson<RawIssue>(res, `issue ${key}`);
   const cl = issue.changelog;

@@ -22,6 +22,7 @@ export interface RawIssue {
     assignee: { displayName: string } | null;
     issuetype?: { name: string } | null;
     priority?: { name: string } | null;
+    description?: unknown; // ADF object (v3) or string (v2) or null
   };
   changelog?: { histories: RawHistory[]; total?: number; maxResults?: number };
 }
@@ -64,6 +65,7 @@ export interface TicketViewModel {
   currentAssignee: string | null;
   issueType?: string | null;
   priority?: string | null;
+  description?: string | null;
   statusAtStart: string | null;
   statusChanges: StatusChange[];
   finalStatus: string | null;
