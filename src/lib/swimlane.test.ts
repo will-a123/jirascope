@@ -29,6 +29,16 @@ describe("statusBlocks", () => {
     ]);
   });
 
+  it("starts the first block at the create date when the ticket opened inside the range", () => {
+    const blocks = statusBlocks(
+      vm({ created: "2026-06-07T00:00:00.000Z", statusChanges: [], finalStatus: "In Progress" }),
+      range,
+    );
+    expect(blocks).toEqual([
+      { status: "In Progress", start: "2026-06-07T00:00:00.000Z", end: "2026-06-10T00:00:00.000Z" },
+    ]);
+  });
+
   it("single block when there are no in-range changes", () => {
     const blocks = statusBlocks(vm({ statusChanges: [], finalStatus: "In Progress" }), range);
     expect(blocks).toEqual([

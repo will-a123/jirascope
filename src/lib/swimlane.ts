@@ -9,8 +9,11 @@ export interface StatusBlock {
 }
 
 export function statusBlocks(vm: TicketViewModel, range: DateRange): StatusBlock[] {
+  // If the ticket was created inside the range, start its timeline at the
+  // create date rather than the range start (no bar before the ticket existed).
+  const firstAt = ms(vm.created) > ms(range.start) ? vm.created : range.start;
   const points: { at: string; status: string | null }[] = [
-    { at: range.start, status: vm.statusAtStart },
+    { at: firstAt, status: vm.statusAtStart },
     ...vm.statusChanges.map((c) => ({ at: c.at, status: c.to })),
   ];
   const blocks: StatusBlock[] = [];
