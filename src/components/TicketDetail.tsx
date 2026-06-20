@@ -8,9 +8,10 @@ import { Badge } from "@/components/ui/badge";
 interface Props {
   vm: TicketViewModel;
   range: DateRange;
+  statusColors?: Record<string, string>;
 }
 
-export function TicketDetail({ vm, range }: Props) {
+export function TicketDetail({ vm, range, statusColors }: Props) {
   if (vm.error) {
     return <div className="p-4 text-sm text-destructive">{vm.key}: {vm.error}</div>;
   }
@@ -46,7 +47,7 @@ export function TicketDetail({ vm, range }: Props) {
               title={`${b.status ?? "?"} ${b.start} → ${b.end}`}
               style={{
                 position: "absolute", left: `${left}%`, width: `${width}%`, top: 0, height: 50,
-                background: statusColor(b.status), color: "#fff", borderRadius: 5, padding: "0 8px",
+                background: statusColor(b.status, statusColors), color: "#fff", borderRadius: 5, padding: "0 8px",
                 boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "center", overflow: "hidden",
               }}
             >

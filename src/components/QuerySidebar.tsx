@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { move, type SavedQuery } from "@/lib/saved-queries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
 
 interface Props {
   queries: SavedQuery[];
@@ -15,6 +17,7 @@ interface Props {
   onReorder: (queries: SavedQuery[]) => void;
   onSave: (title: string) => void;
   defaultTitle: string;
+  settingsSlot?: ReactNode;
 }
 
 export function QuerySidebar({
@@ -27,6 +30,7 @@ export function QuerySidebar({
   onReorder,
   onSave,
   defaultTitle,
+  settingsSlot,
 }: Props) {
   const [draft, setDraft] = useState("");
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -66,7 +70,7 @@ export function QuerySidebar({
   }
 
   return (
-    <aside className="w-64 shrink-0 border-r bg-sidebar p-3 text-sidebar-foreground">
+    <aside className="max-h-screen w-64 shrink-0 overflow-y-auto border-r bg-sidebar p-3 text-sidebar-foreground">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-sm font-semibold">Saved queries</span>
         <Button variant="ghost" size="icon" aria-label="Collapse saved queries" onClick={onToggle}>
@@ -133,6 +137,13 @@ export function QuerySidebar({
             </li>
           ))}
         </ul>
+      )}
+
+      {settingsSlot && (
+        <>
+          <Separator className="my-4" />
+          {settingsSlot}
+        </>
       )}
     </aside>
   );

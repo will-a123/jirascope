@@ -10,6 +10,7 @@ interface Props {
   range: DateRange;
   selectedKey: string | null;
   onSelect: (key: string | null) => void;
+  statusColors?: Record<string, string>;
   maxHeight?: string;
 }
 
@@ -25,7 +26,7 @@ function dayTicks(range: DateRange): string[] {
   return out;
 }
 
-export function SwimlaneGrid({ tickets, range, selectedKey, onSelect, maxHeight = "70vh" }: Props) {
+export function SwimlaneGrid({ tickets, range, selectedKey, onSelect, statusColors, maxHeight = "70vh" }: Props) {
   const ticks = dayTicks(range);
   return (
     <div className="overflow-auto rounded-lg border bg-card text-sm shadow-sm" style={{ maxHeight }}>
@@ -111,7 +112,7 @@ export function SwimlaneGrid({ tickets, range, selectedKey, onSelect, maxHeight 
                     key={i}
                     title={`${b.status ?? "?"}\nchanged by: ${change?.by ?? "—"}\nassignee: ${assignee ?? "Unassigned"}\n${b.start} → ${b.end}`}
                     className="absolute top-1 flex h-11 flex-col justify-center overflow-hidden rounded px-1.5 text-white"
-                    style={{ left: `${left}%`, width: `${width}%`, background: statusColor(b.status) }}
+                    style={{ left: `${left}%`, width: `${width}%`, background: statusColor(b.status, statusColors) }}
                   >
                     <span className="truncate text-xs font-bold">{b.status}</span>
                     <span className="truncate text-[10px] opacity-90">

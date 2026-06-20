@@ -9,6 +9,19 @@ import { ResultsToolbar } from "@/components/ResultsToolbar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { SettingsPanel } from "@/components/SettingsPanel";
+import { statusColor } from "@/lib/swimlane";
+import {
+  loadSettings,
+  saveSettings,
+  mergeStatuses,
+  setStatusColor,
+  renameStatus,
+  addStatus,
+  statusColorMap,
+  EMPTY_SETTINGS,
+  type Settings,
+} from "@/lib/settings-store";
 import { controlCls } from "@/lib/ui";
 import { resolveRange, DATE_PRESETS, type DatePreset } from "@/lib/date-presets";
 import {
@@ -60,13 +73,44 @@ export default function Home() {
   const [controlsCollapsed, setControlsCollapsed] = useState(false);
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [sort, setSort] = useState<Sort>({ field: "key", dir: "asc" });
+  const [settings, setSettings] = useState<Settings>(EMPTY_SETTINGS);
 
   // localStorage is client-only — read after mount.
   useEffect(() => {
     setQueries(loadQueries());
     setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
     setControlsCollapsed(localStorage.getItem(CONTROLS_KEY) === "1");
+    setSettings(loadSettings());
   }, []);
+
+  // Collect statuses from each run and add any new ones to settings.
+  useEffect(() => {
+    if (!result) return;
+    const names: string[] = [];
+    for (const t of result.tickets) {
+      if (t.statusAtStart) names.push(t.statusAtStart);
+      if (t.finalStatus) names.push(t.finalStatus);
+      for (const c of t.statusChanges) {
+        if (c.from) names.push(c.from);
+        if (c.to) names.push(c.to);
+      }
+    }
+    setSettings((prev) => {
+      const next = mergeStatuses(prev, names, (n) => statusColor(n));
+      if (next !== prev) saveSettings(next);
+      return next;
+    });
+  }, [result]);
+
+  function updateSettings(fn: (s: Settings) => Settings) {
+    setSettings((prev) => {
+      const next = fn(prev);
+      if (next !== prev) saveSettings(next);
+      return next;
+    });
+  }
+
+  const statusColors = statusColorMap(settings);
 
   function toggleCollapsed() {
     setCollapsed((c) => {
@@ -160,6 +204,14 @@ export default function Home() {
         onReorder={handleReorder}
         onSave={handleSave}
         defaultTitle={defaultTitle(mode, value)}
+        settingsSlot={
+          <SettingsPanel
+            statuses={settings.statusColors}
+            onSetColor={(name, color) => updateSettings((s) => setStatusColor(s, name, color))}
+            onRename={(oldName, newName) => updateSettings((s) => renameStatus(s, oldName, newName))}
+            onAdd={(name, color) => updateSettings((s) => addStatus(s, name, color))}
+          />
+        }
       />
 
       <main className="min-w-0 flex-1 p-6">
@@ -252,6 +304,7 @@ export default function Home() {
             range={ranRange}
             selectedKey={selected}
             onSelect={setSelected}
+            statusColors={statusColors}
             maxHeight={selectedVm ? "45vh" : "75vh"}
           />
         )}
@@ -261,7 +314,7 @@ export default function Home() {
         {result && result.tickets.length > 0 && displayed.length === 0 && (
           <div className="text-sm text-muted-foreground">No tickets match the current filters.</div>
         )}
-        {selectedVm && ranRange && <TicketDetail vm={selectedVm} range={ranRange} />}
+        {selectedVm && ranRange && <TicketDetail vm={selectedVm} range={ranRange} statusColors={statusColors} />}
       </main>
     </div>
   );

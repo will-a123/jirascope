@@ -48,9 +48,10 @@ const PALETTE: Record<string, string> = {
   resolved: "#36b37e",
 };
 
-export function statusColor(status: string | null): string {
+export function statusColor(status: string | null, overrides?: Record<string, string>): string {
   if (!status) return "#505f79";
   const key = status.toLowerCase();
+  if (overrides && overrides[key]) return overrides[key];
   if (PALETTE[key]) return PALETTE[key];
   let h = 0;
   for (let i = 0; i < status.length; i++) h = (h * 31 + status.charCodeAt(i)) % 360;

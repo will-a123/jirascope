@@ -60,4 +60,9 @@ describe("statusColor", () => {
     expect(statusColor("QA")).toBe(statusColor("QA"));
     expect(statusColor("Reopened")).not.toBe(statusColor("Done"));
   });
+
+  it("prefers a user override (case-insensitive) over the palette", () => {
+    expect(statusColor("QA", { qa: "#abcdef" })).toBe("#abcdef");
+    expect(statusColor("Custom", { custom: "#123456" })).toBe("#123456");
+  });
 });
