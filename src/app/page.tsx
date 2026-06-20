@@ -212,6 +212,8 @@ export default function Home() {
 
       <main className="min-w-0 flex-1 p-6">
         <div className="mb-3 flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/jirascope-logo.svg" alt="" className="size-7" />
           <h1 className="text-2xl font-semibold tracking-tight">Jirascope</h1>
           <Button variant="ghost" size="sm" type="button" onClick={toggleControls}>
             {controlsCollapsed ? "▸ Show controls" : "▾ Hide controls"}
