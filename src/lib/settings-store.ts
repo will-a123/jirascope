@@ -73,7 +73,9 @@ export function mergeStatuses(
     additions.push({ name, color: defaultColor(name) });
   }
   if (additions.length === 0) return settings;
-  return { statusColors: sortByName([...settings.statusColors, ...additions]) };
+  // Preserve any user-defined order of existing statuses; append new ones
+  // alphabetically (the default sort for fresh statuses).
+  return { statusColors: [...settings.statusColors, ...sortByName(additions)] };
 }
 
 export function setStatusColor(settings: Settings, name: string, color: string): Settings {
@@ -83,9 +85,8 @@ export function setStatusColor(settings: Settings, name: string, color: string):
 export function renameStatus(settings: Settings, oldName: string, newName: string): Settings {
   const nn = newName.trim();
   if (!nn) return settings;
-  return {
-    statusColors: sortByName(settings.statusColors.map((s) => (s.name === oldName ? { ...s, name: nn } : s))),
-  };
+  // Keep position — renaming should not reorder the list.
+  return { statusColors: settings.statusColors.map((s) => (s.name === oldName ? { ...s, name: nn } : s)) };
 }
 
 export function addStatus(settings: Settings, name: string, color: string): Settings {
@@ -93,5 +94,10 @@ export function addStatus(settings: Settings, name: string, color: string): Sett
   if (!nn || settings.statusColors.some((s) => s.name.toLowerCase() === nn.toLowerCase())) {
     return settings;
   }
-  return { statusColors: sortByName([...settings.statusColors, { name: nn, color }]) };
+  return { statusColors: [...settings.statusColors, { name: nn, color }] };
+}
+
+// Persist an explicit ordering (after a drag-reorder).
+export function reorderStatuses(settings: Settings, statusColors: StatusColor[]): Settings {
+  return { statusColors };
 }

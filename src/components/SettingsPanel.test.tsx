@@ -14,6 +14,7 @@ const baseProps = {
   onSetColor: () => {},
   onRename: () => {},
   onAdd: () => {},
+  onReorder: () => {},
 };
 
 describe("SettingsPanel", () => {
@@ -46,6 +47,17 @@ describe("SettingsPanel", () => {
     render(<SettingsPanel {...baseProps} onRename={onRename} />);
     fireEvent.blur(screen.getByLabelText("Status name Done"));
     expect(onRename).not.toHaveBeenCalled();
+  });
+
+  it("drag-and-drop reorders via onReorder", () => {
+    const onReorder = vi.fn();
+    render(<SettingsPanel {...baseProps} onReorder={onReorder} />);
+    const first = screen.getByTestId("status-Done");
+    const second = screen.getByTestId("status-QA");
+    fireEvent.dragStart(first.querySelector("span[draggable]")!);
+    fireEvent.dragOver(second);
+    fireEvent.drop(second);
+    expect(onReorder).toHaveBeenCalledWith([statuses[1], statuses[0]]);
   });
 
   it("shows an empty hint when there are no statuses", () => {

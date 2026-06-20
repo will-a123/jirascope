@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SettingsPanel } from "@/components/SettingsPanel";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { statusColor } from "@/lib/swimlane";
 import {
   loadSettings,
@@ -18,6 +19,7 @@ import {
   setStatusColor,
   renameStatus,
   addStatus,
+  reorderStatuses,
   statusColorMap,
   EMPTY_SETTINGS,
   type Settings,
@@ -74,6 +76,7 @@ export default function Home() {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [sort, setSort] = useState<Sort>({ field: "key", dir: "asc" });
   const [settings, setSettings] = useState<Settings>(EMPTY_SETTINGS);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   // localStorage is client-only — read after mount.
   useEffect(() => {
@@ -204,14 +207,7 @@ export default function Home() {
         onReorder={handleReorder}
         onSave={handleSave}
         defaultTitle={defaultTitle(mode, value)}
-        settingsSlot={
-          <SettingsPanel
-            statuses={settings.statusColors}
-            onSetColor={(name, color) => updateSettings((s) => setStatusColor(s, name, color))}
-            onRename={(oldName, newName) => updateSettings((s) => renameStatus(s, oldName, newName))}
-            onAdd={(name, color) => updateSettings((s) => addStatus(s, name, color))}
-          />
-        }
+        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       <main className="min-w-0 flex-1 p-6">
@@ -316,6 +312,21 @@ export default function Home() {
         )}
         {selectedVm && ranRange && <TicketDetail vm={selectedVm} range={ranRange} statusColors={statusColors} />}
       </main>
+
+      <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Settings</DialogTitle>
+          </DialogHeader>
+          <SettingsPanel
+            statuses={settings.statusColors}
+            onSetColor={(name, color) => updateSettings((s) => setStatusColor(s, name, color))}
+            onRename={(oldName, newName) => updateSettings((s) => renameStatus(s, oldName, newName))}
+            onAdd={(name, color) => updateSettings((s) => addStatus(s, name, color))}
+            onReorder={(list) => updateSettings((s) => reorderStatuses(s, list))}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

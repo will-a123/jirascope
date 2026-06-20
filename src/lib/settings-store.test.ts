@@ -48,10 +48,10 @@ describe("mergeStatuses", () => {
     expect(out.statusColors.every((s) => s.color === "#888888")).toBe(true);
   });
 
-  it("is case-insensitive and skips existing", () => {
+  it("is case-insensitive, skips existing, and appends new after existing", () => {
     const existing: Settings = { statusColors: [{ name: "QA", color: "#111" }] };
     const out = mergeStatuses(existing, ["qa", "Done"], grey);
-    expect(out.statusColors.map((s) => s.name)).toEqual(["Done", "QA"]);
+    expect(out.statusColors.map((s) => s.name)).toEqual(["QA", "Done"]); // existing order kept, new appended
     expect(out.statusColors.find((s) => s.name === "QA")?.color).toBe("#111"); // unchanged
   });
 
@@ -68,9 +68,9 @@ describe("setStatusColor / renameStatus / addStatus", () => {
     expect(setStatusColor(base, "QA", "#abc").statusColors.find((s) => s.name === "QA")?.color).toBe("#abc");
   });
 
-  it("renames and re-sorts", () => {
+  it("renames in place without reordering", () => {
     const out = renameStatus(base, "QA", "Review");
-    expect(out.statusColors.map((s) => s.name)).toEqual(["Done", "Review"]);
+    expect(out.statusColors.map((s) => s.name)).toEqual(["Review", "Done"]);
   });
 
   it("adds a new status, ignoring duplicates", () => {

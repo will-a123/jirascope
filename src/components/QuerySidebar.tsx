@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { ReactNode } from "react";
 import { move, type SavedQuery } from "@/lib/saved-queries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
 
 interface Props {
   queries: SavedQuery[];
@@ -17,7 +15,7 @@ interface Props {
   onReorder: (queries: SavedQuery[]) => void;
   onSave: (title: string) => void;
   defaultTitle: string;
-  settingsSlot?: ReactNode;
+  onOpenSettings?: () => void;
 }
 
 export function QuerySidebar({
@@ -30,7 +28,7 @@ export function QuerySidebar({
   onReorder,
   onSave,
   defaultTitle,
-  settingsSlot,
+  onOpenSettings,
 }: Props) {
   const [draft, setDraft] = useState("");
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -39,10 +37,15 @@ export function QuerySidebar({
 
   if (collapsed) {
     return (
-      <div className="shrink-0 border-r bg-sidebar p-2">
+      <div className="flex shrink-0 flex-col gap-1 border-r bg-sidebar p-2">
         <Button variant="ghost" size="icon" aria-label="Expand saved queries" title="Saved queries" onClick={onToggle}>
           »
         </Button>
+        {onOpenSettings && (
+          <Button variant="ghost" size="icon" aria-label="Open settings" title="Settings" onClick={onOpenSettings}>
+            ⚙
+          </Button>
+        )}
       </div>
     );
   }
@@ -73,9 +76,16 @@ export function QuerySidebar({
     <aside className="max-h-screen w-64 shrink-0 overflow-y-auto border-r bg-sidebar p-3 text-sidebar-foreground">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-sm font-semibold">Saved queries</span>
-        <Button variant="ghost" size="icon" aria-label="Collapse saved queries" onClick={onToggle}>
-          «
-        </Button>
+        <div className="flex items-center gap-1">
+          {onOpenSettings && (
+            <Button variant="ghost" size="icon" aria-label="Open settings" title="Settings" onClick={onOpenSettings}>
+              ⚙
+            </Button>
+          )}
+          <Button variant="ghost" size="icon" aria-label="Collapse saved queries" onClick={onToggle}>
+            «
+          </Button>
+        </div>
       </div>
 
       <div className="mb-3 flex gap-2">
@@ -137,13 +147,6 @@ export function QuerySidebar({
             </li>
           ))}
         </ul>
-      )}
-
-      {settingsSlot && (
-        <>
-          <Separator className="my-4" />
-          {settingsSlot}
-        </>
       )}
     </aside>
   );
