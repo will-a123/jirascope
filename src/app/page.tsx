@@ -190,10 +190,17 @@ export default function Home() {
   const displayed = useMemo(() => {
     if (!result) return [];
     const list = applyFilterSort(result.tickets, filters, sort);
-    // "Show only changed tickets": drop tickets with no in-range status changes
-    // (keep error rows so fetch failures stay visible).
-    return onlyChanged ? list.filter((t) => t.error || t.statusChanges.length > 0) : list;
-  }, [result, filters, sort, onlyChanged]);
+    if (!onlyChanged) return list;
+    // "Show only changed tickets": keep tickets with an in-range status change OR
+    // created inside the range; keep error rows so fetch failures stay visible.
+    const startMs = ranRange ? Date.parse(ranRange.start) : 0;
+    const endMs = ranRange ? Date.parse(ranRange.end) : 0;
+    return list.filter((t) => {
+      if (t.error || t.statusChanges.length > 0) return true;
+      const c = Date.parse(t.created);
+      return ranRange != null && c >= startMs && c <= endMs;
+    });
+  }, [result, filters, sort, onlyChanged, ranRange]);
 
   function handleToggleFilter(facet: Facet, value: string) {
     setFilters((f) => toggleFilter(f, facet, value));
