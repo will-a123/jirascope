@@ -64,6 +64,7 @@ export default function Home() {
   const [start, setStart] = useState("2026-06-01");
   const [end, setEnd] = useState("2026-06-14");
   const [summarize, setSummarize] = useState(false);
+  const [onlyChanged, setOnlyChanged] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ReportResponse | null>(null);
@@ -186,10 +187,13 @@ export default function Home() {
 
   const selectedVm = result?.tickets.find((t) => t.key === selected) ?? null;
 
-  const displayed = useMemo(
-    () => (result ? applyFilterSort(result.tickets, filters, sort) : []),
-    [result, filters, sort],
-  );
+  const displayed = useMemo(() => {
+    if (!result) return [];
+    const list = applyFilterSort(result.tickets, filters, sort);
+    // "Show only changed tickets": drop tickets with no in-range status changes
+    // (keep error rows so fetch failures stay visible).
+    return onlyChanged ? list.filter((t) => t.error || t.statusChanges.length > 0) : list;
+  }, [result, filters, sort, onlyChanged]);
 
   function handleToggleFilter(facet: Facet, value: string) {
     setFilters((f) => toggleFilter(f, facet, value));
@@ -257,6 +261,10 @@ export default function Home() {
                 <label className="flex items-center gap-2">
                   <input type="checkbox" checked={summarize} onChange={(e) => setSummarize(e.target.checked)} className="size-4 accent-primary" />
                   Summarize comments
+                </label>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={onlyChanged} onChange={(e) => setOnlyChanged(e.target.checked)} className="size-4 accent-primary" />
+                  Show only changed tickets
                 </label>
               </div>
               <textarea
