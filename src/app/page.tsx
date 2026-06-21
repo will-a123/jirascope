@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SettingsPanel } from "@/components/SettingsPanel";
+import { JqlChat } from "@/components/JqlChat";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { statusColor } from "@/lib/swimlane";
 import {
@@ -78,6 +79,7 @@ export default function Home() {
   const [sort, setSort] = useState<Sort>({ field: "key", dir: "asc" });
   const [settings, setSettings] = useState<Settings>(EMPTY_SETTINGS);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [showChat, setShowChat] = useState(false);
 
   // localStorage is client-only — read after mount.
   useEffect(() => {
@@ -281,9 +283,23 @@ export default function Home() {
                 rows={2}
                 className={`${controlCls} h-auto w-full py-2 font-mono`}
               />
-              <Button type="submit" disabled={loading} className="w-36">
-                {loading ? "Loading…" : "Run report"}
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button type="submit" disabled={loading} className="w-36">
+                  {loading ? "Loading…" : "Run report"}
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setShowChat((v) => !v)}>
+                  ✨ JQL assistant
+                </Button>
+              </div>
+              {showChat && (
+                <JqlChat
+                  onApply={(jql) => {
+                    setMode("jql");
+                    setValue(jql);
+                  }}
+                  onClose={() => setShowChat(false)}
+                />
+              )}
             </form>
           </Card>
         )}
