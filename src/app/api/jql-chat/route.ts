@@ -56,7 +56,7 @@ export async function POST(req: Request) {
   try {
     const client = new Anthropic();
     const msg = await client.messages.create({
-      model: "claude-opus-4-8",
+      model: process.env.CHAT_MODEL || "claude-haiku-4-5",
       max_tokens: 1024,
       system: SYSTEM,
       messages: messages.map((m) => ({ role: m.role, content: m.content })),
